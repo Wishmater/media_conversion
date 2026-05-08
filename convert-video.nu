@@ -15,13 +15,16 @@
 #   ./convert-video.nu input.mkv --codec av1        # AV1, normal
 #   ./convert-video.nu test input.mp4               # test both codecs (30s, random)
 #   ./convert-video.nu test input.mp4 --start 5:00 --length 60
+#
+#   ./convert-video.nu input.mp4 --loglevel warning  # less ffmpeg noise
+#   ./convert-video.nu input.mp4 --loglevel quiet    # total silence
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ═══════════════════════════════════════════════════════════════════════════
 #  Entry point — normal mode
 # ═══════════════════════════════════════════════════════════════════════════
 
-def main [file: string, --crf: int, --preset: string, --codec: string = "hevc"] {
+def main [file: string, --crf: int, --preset: string, --codec: string = "hevc", --loglevel: string = "error"] {
   let file = ($file | path expand)
   if not ($file | path exists) {
     error make { msg: $"File not found: ($file)" }
@@ -36,7 +39,7 @@ def main [file: string, --crf: int, --preset: string, --codec: string = "hevc"] 
   let in_size = (ls $file | get 0.size | into int)
   let out_base = ($file | path dirname | path join $"($file | path parse | get stem)_CONVERTED")
 
-  let result = (encode $file $out_base $cfg)
+  let result = (encode $file $out_base $cfg $loglevel)
 
   let pct = ($result.size | into float) * 100.0 / ($in_size | into float) | math round -p 1
   print $"\n(ansi bo)Done.(ansi rst) (human-size $result.size) — (ansi y)($pct)%(ansi rst) of original (human-size $in_size)"
@@ -46,7 +49,7 @@ def main [file: string, --crf: int, --preset: string, --codec: string = "hevc"] 
 #  Entry point — test mode
 # ═══════════════════════════════════════════════════════════════════════════
 
-def "main test" [file: string, --start: string, --length: int = 30] {
+def "main test" [file: string, --start: string, --length: int = 30, --loglevel: string = "error"] {
   let file = ($file | path expand)
   if not ($file | path exists) {
     error make { msg: $"File not found: ($file)" }
@@ -88,8 +91,8 @@ def "main test" [file: string, --start: string, --length: int = 30] {
   let hevc_cfg = (preset-for "hevc")
   let av1_cfg = (preset-for "av1")
 
-  let hevc_r = (encode $original $"($dir)/($stem)_TEST_HEVC" $hevc_cfg)
-  let av1_r  = (encode $original $"($dir)/($stem)_TEST_AV1"  $av1_cfg)
+  let hevc_r = (encode $original $"($dir)/($stem)_TEST_HEVC" $hevc_cfg $loglevel)
+  let av1_r  = (encode $original $"($dir)/($stem)_TEST_AV1"  $av1_cfg $loglevel)
 
   # Report
   let orig_f = ($orig_size | into float)
@@ -124,6 +127,7 @@ def encode [
   file: string,           # input file
   out_base: string,       # path without extension (encode appends .mkv/.mp4)
   cfg: record,            # { encoder, crf, preset, extra, label }
+  loglevel: string,       # ffmpeg -v level: quiet, error, warning, info
 ] {
   let data = (probe $file)
   let streams = ($data.streams | default [])
@@ -141,12 +145,18 @@ def encode [
   print $"(ansi bo)Preset:(ansi rst)      ($cfg.preset)"
 
   mut args = [
+    -v $loglevel
+  ]
+  if $loglevel not-in ["info" "quiet"] {
+    $args = ($args | append "-stats")
+  }
+  $args = ($args | append [
     -i $file
     -map 0 -map_metadata 0 -map_chapters 0
     -c copy
     -c:v $cfg.encoder -preset $cfg.preset -crf ($cfg.crf | into string)
     -pix_fmt yuv420p10le
-  ]
+  ])
   if ($cfg.extra | length) > 0 {
     $args = ($args | append $cfg.extra)
   }
