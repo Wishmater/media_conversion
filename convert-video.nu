@@ -16,7 +16,7 @@
 #   ./convert-video.nu test input.mp4               # test both codecs (30s, random)
 #   ./convert-video.nu test input.mp4 --start 5:00 --length 60
 #
-#   ./convert-video.nu input.mp4 --loglevel weeoe    # less ffmpeg noise
+#   ./convert-video.nu input.mp4 --loglevel error    # less ffmpeg noise
 #   ./convert-video.nu input.mp4 --loglevel quiet    # total silence
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -102,7 +102,7 @@ def "main test" [file: string, --start: string, --length: int = 30, --loglevel: 
   print $"\n(ansi bo)═════════════════════════════════════(ansi rst)"
   print $"(ansi bo)  Size comparison \(($length)s\) segment:(ansi rst)"
   print $"(ansi bo)═════════════════════════════════════(ansi rst)"
-  print $"  (ansi bo)Original (cut)(ansi rst)    (human-size $orig_size)"
+  print $"  (ansi bo)Original \(cut\)(ansi rst)    (human-size $orig_size)"
   print $"  (ansi bo)HEVC(ansi rst)                (human-size $hevc_r.size)  (ansi y)($pct_h)% of original(ansi rst)"
   print $"  (ansi bo)AV1(ansi rst)                 (human-size $av1_r.size)  (ansi y)($pct_a)% of original(ansi rst)"
 
