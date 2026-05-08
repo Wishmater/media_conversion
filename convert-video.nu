@@ -16,7 +16,7 @@
 #   ./convert-video.nu test input.mp4               # test both codecs (30s, random)
 #   ./convert-video.nu test input.mp4 --start 5:00 --length 60
 #
-#   ./convert-video.nu input.mp4 --loglevel warning  # less ffmpeg noise
+#   ./convert-video.nu input.mp4 --loglevel weeoe    # less ffmpeg noise
 #   ./convert-video.nu input.mp4 --loglevel quiet    # total silence
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -24,7 +24,7 @@
 #  Entry point — normal mode
 # ═══════════════════════════════════════════════════════════════════════════
 
-def main [file: string, --crf: int, --preset: string, --codec: string = "hevc", --loglevel: string = "error"] {
+def main [file: string, --crf: int, --preset: string, --codec: string = "hevc", --loglevel: string = "warning"] {
   let file = ($file | path expand)
   if not ($file | path exists) {
     error make { msg: $"File not found: ($file)" }
@@ -49,7 +49,7 @@ def main [file: string, --crf: int, --preset: string, --codec: string = "hevc", 
 #  Entry point — test mode
 # ═══════════════════════════════════════════════════════════════════════════
 
-def "main test" [file: string, --start: string, --length: int = 30, --loglevel: string = "error"] {
+def "main test" [file: string, --start: string, --length: int = 30, --loglevel: string = "warning"] {
   let file = ($file | path expand)
   if not ($file | path exists) {
     error make { msg: $"File not found: ($file)" }
