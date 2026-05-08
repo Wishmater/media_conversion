@@ -141,7 +141,7 @@ def encode [
   print $"(ansi bo)Preset:(ansi rst)      ($cfg.preset)"
 
   mut args = [
-    ffmpeg -i $file
+    -i $file
     -map 0 -map_metadata 0 -map_chapters 0
     -c copy
     -c:v $cfg.encoder -preset $cfg.preset -crf ($cfg.crf | into string)
