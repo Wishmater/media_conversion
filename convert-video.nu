@@ -99,18 +99,24 @@ def "main test" [file: string, --start: string, --length: int = 30, --loglevel: 
   let pct_h = ($hevc_r.size | into float) * 100.0 / $orig_f | math round -p 1
   let pct_a = ($av1_r.size | into float) * 100.0 / $orig_f | math round -p 1
 
+  let pad = 16
+  let lbl_orig = ("Original (cut)" | fill -w $pad -c " ")
+  let lbl_hevc = ("HEVC" | fill -w $pad -c " ")
+  let lbl_av1  = ("AV1" | fill -w $pad -c " ")
+
   print $"\n(ansi bo)═════════════════════════════════════(ansi rst)"
   print $"(ansi bo)  Size comparison \(($length)s\) segment:(ansi rst)"
   print $"(ansi bo)═════════════════════════════════════(ansi rst)"
-  print $"  (ansi bo)Original \(cut\)(ansi rst)    (human-size $orig_size)"
-  print $"  (ansi bo)HEVC(ansi rst)                (human-size $hevc_r.size)  (ansi y)($pct_h)% of original(ansi rst)"
-  print $"  (ansi bo)AV1(ansi rst)                 (human-size $av1_r.size)  (ansi y)($pct_a)% of original(ansi rst)"
+  print $"  (ansi bo)($lbl_orig)(ansi rst) (human-size $orig_size)"
+  print $"  (ansi bo)($lbl_hevc)(ansi rst) (human-size $hevc_r.size)  (ansi y)($pct_h)% of original(ansi rst)"
+  print $"  (ansi bo)($lbl_av1)(ansi rst) (human-size $av1_r.size)  (ansi y)($pct_a)% of original(ansi rst)"
 
-  let ratio = ($hevc_r.size | into float) * 100.0 / ($av1_r.size | into float) | math round -p 1
-  if $ratio > 100.0 {
-    print $"\n  (ansi g)AV1 is ($ratio - 100.0 | math round -p 1)% smaller than HEVC(ansi rst)"
-  } else if $ratio < 100.0 {
-    print $"\n  (ansi g)HEVC is (100.0 - $ratio | math round -p 1)% smaller than AV1(ansi rst)"
+  if $hevc_r.size > $av1_r.size {
+    let diff = (($hevc_r.size - $av1_r.size) | into float) * 100.0 / ($hevc_r.size | into float) | math round -p 1
+    print $"\n  (ansi g)AV1 is ($diff)% smaller than HEVC(ansi rst)"
+  } else if $av1_r.size > $hevc_r.size {
+    let diff = (($av1_r.size - $hevc_r.size) | into float) * 100.0 / ($av1_r.size | into float) | math round -p 1
+    print $"\n  (ansi g)HEVC is ($diff)% smaller than AV1(ansi rst)"
   }
 
   print $"\n  (ansi d)Files left for visual inspection:(ansi rst)"
